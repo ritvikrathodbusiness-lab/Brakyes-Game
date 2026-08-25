@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 040a649704299a443848d6769e342e71, type: 3}
+  m_Name: CardRoster
+  m_EditorClassIdentifier: Assembly-CSharp::CardRoster
+  characters:
+  - {fileID: 11400000, guid: 5d0648b42bd71e541b8ed37c68eca5c2, type: 2}
+  - {fileID: 11400000, guid: adf410e944c340b4486480b17eae7c30, type: 2}
+  - {fileID: 11400000, guid: c6571dd59e7d66945b9d498813ccb40a, type: 2}
+  - {fileID: 11400000, guid: 73d2181e224bc89449e7aa21a2f8ab91, type: 2}
+  - {fileID: 11400000, guid: b4ed4888d8172d6439363e6f3564b1ec, type: 2}
+  - {fileID: 11400000, guid: be15c5b5fc61df847872de19fa1f3286, type: 2}
+  - {fileID: 11400000, guid: 922358cdb2e12974eb6158cdf2cffcd8, type: 2}
+  - {fileID: 11400000, guid: cf1e1df53c16c8447a8a642de5d8ad34, type: 2}
+  - {fileID: 11400000, guid: 9ed05609cdb4e19438bdb37d535dd2be, type: 2}
+  - {fileID: 11400000, guid: bbd0b692ed864404fbb7298be3757348, type: 2}
+  - {fileID: 11400000, guid: 2b3cc9ed88d6627449d3b2321c988eb5, type: 2}
