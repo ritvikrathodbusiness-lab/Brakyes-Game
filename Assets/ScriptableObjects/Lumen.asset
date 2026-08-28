@@ -15,6 +15,7 @@ MonoBehaviour:
   trueName: Lumen
   status: 0
   ability: 5
+  portrait: {fileID: -1568921358, guid: 38021b65b43c6124e94eb8ca9ebc75bc, type: 3}
   isHonest: 1
   honestLines: []
   lyingLines: []

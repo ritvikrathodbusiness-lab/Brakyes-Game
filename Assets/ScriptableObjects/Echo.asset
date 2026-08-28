@@ -15,6 +15,7 @@ MonoBehaviour:
   trueName: Echo
   status: 0
   ability: 4
+  portrait: {fileID: -2023212395, guid: c8f7938e6e5308d479b66174b1123a52, type: 3}
   isHonest: 1
   honestLines: []
   lyingLines: []

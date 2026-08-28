@@ -18,6 +18,9 @@ public class CharacterData : ScriptableObject
     [Tooltip("The unique ability this character uses.")]
     public AbilityType ability = AbilityType.None;
 
+    [Tooltip("The portrait sprite shown on this character's card.")]
+    public Sprite portrait;
+
     [Tooltip("Whether this character tells the truth. Corrupted characters typically lie.")]
     public bool isHonest = true;
 

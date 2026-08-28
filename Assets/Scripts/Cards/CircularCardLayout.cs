@@ -27,11 +27,21 @@ public class CircularCardLayout : MonoBehaviour
 
     private readonly List<CardView> _spawnedCards = new List<CardView>();
 
+    // Tracks which level is being played (1-4) so early levels can restrict grey characters.
+    private int _currentLevel = 1;
+
     /// <summary>Read-only list of the currently spawned cards, ordered around the circle.</summary>
     public IReadOnlyList<CardView> SpawnedCards => _spawnedCards;
 
-    private void Start()
+    /// <summary>
+    /// Configures the card count + corrupted count for a round and spawns the circle.
+    /// Used by RoundManager so progression controls these values.
+    /// </summary>
+    public void StartRound(int count, int corrupted, int level)
     {
+        cardCount = Mathf.Clamp(count, 5, 8);
+        corruptedCount = Mathf.Clamp(corrupted, 0, 3);
+        _currentLevel = level;
         SpawnCircle(cardCount);
     }
 
@@ -124,46 +134,80 @@ public class CircularCardLayout : MonoBehaviour
         // Number of corrupted cards can't exceed the pool or the card count.
         int corruptedToUse = Mathf.Min(corruptedCount, Mathf.Min(corrupted.Count, cards.Count));
 
-        // Shuffled pool of honest characters (citizens first, then greys).
-        List<CharacterData> honestPool = new List<CharacterData>();
-        honestPool.AddRange(citizens);
-        honestPool.AddRange(greys);
-        Shuffle(honestPool);
-
         // Fill the circle: corrupted first, then distinct honest characters.
         List<CharacterData> picks = new List<CharacterData>();
         picks.AddRange(corrupted.GetRange(0, corruptedToUse));
-        for (int i = 0; i < cards.Count - corruptedToUse && i < honestPool.Count; i++)
-            picks.Add(honestPool[i]);
+
+        int honestNeeded = cards.Count - corruptedToUse;
+
+        if (_currentLevel <= 2)
+        {
+            // Levels 1-2: exactly one grey (Splicer) and no Junk. The rest are citizens.
+            CharacterData splicer = greys.Find(g => g != null && g.ability == AbilityType.RegistersEvil);
+            List<CharacterData> citizensPool = new List<CharacterData>(citizens);
+            Shuffle(citizensPool);
+
+            if (splicer != null && honestNeeded > 0)
+                picks.Add(splicer); // force Splicer into the round
+
+            int citizenSlots = honestNeeded - (splicer != null ? 1 : 0);
+            for (int i = 0; i < citizenSlots && i < citizensPool.Count; i++)
+                picks.Add(citizensPool[i]);
+        }
+        else
+        {
+            // Levels 3+: citizens and greys mixed together as before.
+            List<CharacterData> honestPool = new List<CharacterData>();
+            honestPool.AddRange(citizens);
+            honestPool.AddRange(greys);
+            Shuffle(honestPool);
+
+            for (int i = 0; i < honestNeeded && i < honestPool.Count; i++)
+                picks.Add(honestPool[i]);
+        }
 
         // Randomize which seat gets which identity.
         Shuffle(picks);
 
-        // Names that non-disguised cards show; corrupted cards and Junk disguise as one of these.
-        List<string> disguiseNames = new List<string>();
-        foreach (CharacterData pick in picks)
-            if (pick.status != CardStatus.Corrupted && pick.ability != AbilityType.DisguiseLiar)
-                disguiseNames.Add(pick.trueName);
-        Shuffle(disguiseNames);
+        // Disguise pool: any citizen or grey character from the full roster, not just the seated ones.
+        // Junk (DisguiseLiar) is excluded so evil cards never pretend to be Junk.
+        List<CharacterData> disguiseCharacters = new List<CharacterData>();
+        disguiseCharacters.AddRange(citizens);          // all citizens
+        foreach (CharacterData grey in greys)           // all greys except Junk
+            if (grey.ability != AbilityType.DisguiseLiar)
+                disguiseCharacters.Add(grey);
+
+        // If a real Splicer is seated this round, keep it out of the disguise pool so
+        // there are never two Splicers in play (a real one plus a corrupted disguised as one).
+        CharacterData seatedSplicer = picks.Find(p => p != null && p.ability == AbilityType.RegistersEvil);
+        if (seatedSplicer != null)
+            disguiseCharacters.Remove(seatedSplicer);
+
+        Shuffle(disguiseCharacters);
 
         int disguiseIndex = 0;
         for (int i = 0; i < cards.Count && i < picks.Count; i++)
         {
             CharacterData character = picks[i];
             string displayName = character.trueName;
+            CharacterData disguise = null;
 
-            // Corrupted cards and Junk take an honest card's name and hide their own.
+            // Corrupted cards and Junk take an honest card's identity and hide their own.
             bool disguised = character.status == CardStatus.Corrupted || character.ability == AbilityType.DisguiseLiar;
-            if (disguised && disguiseNames.Count > 0)
-                displayName = disguiseNames[disguiseIndex++ % disguiseNames.Count];
+            if (disguised && disguiseCharacters.Count > 0)
+            {
+                disguise = disguiseCharacters[disguiseIndex++ % disguiseCharacters.Count];
+                displayName = disguise.trueName;
+            }
 
             // Lying defaults: corrupted + Junk always lie; everyone else is honest (Worm may flip one later).
-            bool isLying = character.status == CardStatus.Corrupted || character.ability == AbilityType.DisguiseLiar;
+            bool isLying = disguised;
 
             cards[i].SetState(new CardState
             {
                 character = character,
                 displayName = displayName,
+                disguise = disguise,
                 isLying = isLying,
                 isAlive = true,
             });

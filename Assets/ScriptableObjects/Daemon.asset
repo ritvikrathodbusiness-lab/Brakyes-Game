@@ -15,6 +15,7 @@ MonoBehaviour:
   trueName: Daemon
   status: 2
   ability: 9
+  portrait: {fileID: 852094016, guid: c8f7938e6e5308d479b66174b1123a52, type: 3}
   isHonest: 0
   honestLines: []
   lyingLines: []

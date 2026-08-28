@@ -59,6 +59,10 @@ public class CardInteractionController : MonoBehaviour
         if (GameController.Instance.IsGameOver)
             return;
 
+        // A card that has used its once-per-round action ability is no longer interactable.
+        if (card.State != null && card.State.abilityUsed)
+            return;
+
         if (IsTargeting)
         {
             // Clicking the same source again cancels targeting.
@@ -70,16 +74,18 @@ public class CardInteractionController : MonoBehaviour
 
             string result = GameController.Instance.ResolveActionAbility(_actionSource, card);
             if (!string.IsNullOrEmpty(result))
-                Debug.Log("[CardInteraction] " + _actionSource.DisplayName + " checked " + card.DisplayName + ": " + result);
+            {
+                _actionSource.Speak(result);
+                _actionSource.State.abilityUsed = true; // Echo reveals only once per round
+            }
             CancelTargeting();
             return;
         }
 
-        // Action ability (Echo): wait for a target card.
-        if (card.Character.ability == AbilityType.DetectLying)
+        // Action ability (Echo): wait for a target card. A disguised card acts like its disguise.
+        if (card.EffectiveAbility == AbilityType.DetectLying)
         {
             _actionSource = card;
-            Debug.Log("[CardInteraction] Click a card for " + card.DisplayName + " to inspect.");
             return;
         }
 

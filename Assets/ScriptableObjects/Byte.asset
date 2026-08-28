@@ -15,6 +15,7 @@ MonoBehaviour:
   trueName: Byte
   status: 0
   ability: 6
+  portrait: {fileID: -1856840095073421221, guid: 38021b65b43c6124e94eb8ca9ebc75bc, type: 3}
   isHonest: 1
   honestLines: []
   lyingLines: []
